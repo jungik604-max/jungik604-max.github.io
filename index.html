@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf8f5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+<title>겨울 추천템</title>
+<style>
+  :root {
+    --bg: #faf8f5;
+    --card: #ffffff;
+    --ink: #1d1b18;
+    --muted: #6b645c;
+    --line: #e8e2da;
+    --accent: #c8412f;
+    --accent-ink: #ffffff;
+    --shadow: 0 1px 2px rgba(30, 24, 16, .06), 0 8px 24px rgba(30, 24, 16, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161412;
+      --card: #211e1b;
+      --ink: #f3efe9;
+      --muted: #a59d93;
+      --line: #332e29;
+      --accent: #e2604c;
+      --accent-ink: #1a0d0a;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  main {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 40px 20px calc(32px + env(safe-area-inset-bottom));
+  }
+  header { margin-bottom: 18px; }
+  .kicker {
+    font-size: 15px;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin: 0;
+    word-break: keep-all;
+  }
+  .lead {
+    margin: 10px 0 0;
+    font-size: 15px;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+
+  .controls { margin: 0 0 16px; }
+  .search {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 17px;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .search::placeholder { color: var(--muted); opacity: 1; }
+  .search:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .filter-label {
+    margin: 14px 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    min-height: 44px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .numgrid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .num-chip {
+    min-height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .num-chip:active { transform: scale(.96); }
+  .num-chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .num-chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0 10px;
+  }
+  .count {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .reset {
+    min-height: 44px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .reset:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .list { display: grid; gap: 12px; }
+  a.item {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-areas: "num text" "cta cta";
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a.item:active { transform: scale(.985); }
+  a.item:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .num {
+    grid-area: num;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .num-n {
+    font-family: "Barlow Condensed", Pretendard, sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .num-u { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .text { grid-area: text; min-width: 0; }
+  .name {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+  }
+  .name .emoji { margin-right: 4px; }
+  .why {
+    display: block;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 2px;
+    word-break: keep-all;
+  }
+  .go {
+    grid-area: cta;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+  a.item:active .go { filter: brightness(.94); }
+
+  .empty {
+    padding: 28px 16px;
+    text-align: center;
+    border: 1px dashed var(--line);
+    border-radius: 18px;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+  .empty p { margin: 0 0 12px; font-size: 15px; }
+
+  footer {
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+
+  @media (min-width: 760px) {
+    main { max-width: 920px; padding: 56px 32px 48px; }
+    .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .numgrid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    a.item {
+      grid-template-columns: 48px minmax(0, 1fr) auto;
+      grid-template-areas: "num text cta";
+    }
+    .go { min-height: 44px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">정비소 사장이 직접 써본</p>
+    <h1>겨울에 진짜 쓸 만한 것만</h1>
+    <p class="lead">인스타 게시물에 적힌 번호로 바로 찾아보세요. <strong>쿠팡 구매 바로가기</strong>를 누르면 쿠팡으로 바로 이동해요. 최신 상품이 맨 위에 있어요.</p>
+  </header>
+
+  <section class="controls" aria-label="상품 검색과 필터">
+    <label for="q" class="filter-label" style="margin-top:0">검색</label>
+    <input id="q" class="search" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="상품명이나 번호 (예: 핫팩, 07)">
+
+    <p class="filter-label" id="cat-label">카테고리</p>
+    <div class="chips" role="group" aria-labelledby="cat-label">
+      <button type="button" class="chip" data-cat="all" aria-pressed="true">전체</button>
+      <button type="button" class="chip" data-cat="car" aria-pressed="false">🚗 차량용</button>
+      <button type="button" class="chip" data-cat="winter" aria-pressed="false">🧣 겨울·방한</button>
+      <button type="button" class="chip" data-cat="living" aria-pressed="false">🛒 생활용품</button>
+      <button type="button" class="chip" data-cat="kitchen" aria-pressed="false">🍳 주방·가전</button>
+      <button type="button" class="chip" data-cat="it" aria-pressed="false">📱 IT·모바일</button>
+      <button type="button" class="chip" data-cat="food" aria-pressed="false">☕ 식품·음료</button>
+      <button type="button" class="chip" data-cat="camping" aria-pressed="false">🏕️ 캠핑·레저</button>
+      <button type="button" class="chip" data-cat="season" aria-pressed="false">🔥 계절 실용템</button>
+      <button type="button" class="chip" data-cat="storage" aria-pressed="false">🏠 수납·정리</button>
+      <button type="button" class="chip" data-cat="beauty" aria-pressed="false">🧴 뷰티·건강</button>
+    </div>
+
+    <p class="filter-label" id="num-label">번호 빠른 찾기</p>
+    <div class="numgrid" role="group" aria-labelledby="num-label">
+      <button type="button" class="num-chip" data-no="01" aria-pressed="false">01</button>
+      <button type="button" class="num-chip" data-no="02" aria-pressed="false">02</button>
+      <button type="button" class="num-chip" data-no="03" aria-pressed="false">03</button>
+      <button type="button" class="num-chip" data-no="04" aria-pressed="false">04</button>
+      <button type="button" class="num-chip" data-no="05" aria-pressed="false">05</button>
+      <button type="button" class="num-chip" data-no="06" aria-pressed="false">06</button>
+      <button type="button" class="num-chip" data-no="07" aria-pressed="false">07</button>
+      <button type="button" class="num-chip" data-no="08" aria-pressed="false">08</button>
+      <button type="button" class="num-chip" data-no="09" aria-pressed="false">09</button>
+      <button type="button" class="num-chip" data-no="10" aria-pressed="false">10</button>
+      <button type="button" class="num-chip" data-no="11" aria-pressed="false">11</button>
+      <button type="button" class="num-chip" data-no="12" aria-pressed="false">12</button>
+      <button type="button" class="num-chip" data-no="13" aria-pressed="false">13</button>
+      <button type="button" class="num-chip" data-no="14" aria-pressed="false">14</button>
+      <button type="button" class="num-chip" data-no="15" aria-pressed="false">15</button>
+      <button type="button" class="num-chip" data-no="16" aria-pressed="false">16</button>
+      <button type="button" class="num-chip" data-no="17" aria-pressed="false">17</button>
+      <button type="button" class="num-chip" data-no="18" aria-pressed="false">18</button>
+      <button type="button" class="num-chip" data-no="19" aria-pressed="false">19</button>
+      <button type="button" class="num-chip" data-no="20" aria-pressed="false">20</button>
+      <button type="button" class="num-chip" data-no="21" aria-pressed="false">21</button>
+      <button type="button" class="num-chip" data-no="22" aria-pressed="false">22</button>
+      <button type="button" class="num-chip" data-no="23" aria-pressed="false">23</button>
+      <button type="button" class="num-chip" data-no="24" aria-pressed="false">24</button>
+      <button type="button" class="num-chip" data-no="25" aria-pressed="false">25</button>
+      <button type="button" class="num-chip" data-no="26" aria-pressed="false">26</button>
+      <button type="button" class="num-chip" data-no="27" aria-pressed="false">27</button>
+      <button type="button" class="num-chip" data-no="28" aria-pressed="false">28</button>
+      <button type="button" class="num-chip" data-no="29" aria-pressed="false">29</button>
+      <button type="button" class="num-chip" data-no="30" aria-pressed="false">30</button>
+      <button type="button" class="num-chip" data-no="31" aria-pressed="false">31</button>
+      <button type="button" class="num-chip" data-no="32" aria-pressed="false">32</button>
+      <button type="button" class="num-chip" data-no="33" aria-pressed="false">33</button>
+      <button type="button" class="num-chip" data-no="34" aria-pressed="false">34</button>
+      <button type="button" class="num-chip" data-no="35" aria-pressed="false">35</button>
+      <button type="button" class="num-chip" data-no="36" aria-pressed="false">36</button>
+      <button type="button" class="num-chip" data-no="37" aria-pressed="false">37</button>
+      <button type="button" class="num-chip" data-no="38" aria-pressed="false">38</button>
+      <button type="button" class="num-chip" data-no="39" aria-pressed="false">39</button>
+      <button type="button" class="num-chip" data-no="40" aria-pressed="false">40</button>
+      <button type="button" class="num-chip" data-no="41" aria-pressed="false">41</button>
+      <button type="button" class="num-chip" data-no="42" aria-pressed="false">42</button>
+    </div>
+  </section>
+
+  <div class="status-row">
+    <p class="count" id="count" role="status" aria-live="polite">전체 42개</p>
+    <button type="button" class="reset js-reset" hidden>전체 보기</button>
+  </div>
+
+  <div class="list" id="list">
+    <a class="item" href="https://link.coupang.com/a/jGeWTfkofY" data-no="42" data-cat="food" data-search="42 투데이넛 너트한줌 요거트 견과세트 600g 하루 한 줌, 요거트 코팅 너트한줌 600g 견과류 하루견과 너트한줌 투데이넛 믹스넛 아몬드 건강간식 견과세트 식품·음료" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">42</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🥜</span>투데이넛 너트한줌 요거트 견과세트 600g</span>
+        <span class="why">하루 한 줌, 요거트 코팅 너트한줌 600g</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jGeVgY75Cm" data-no="41" data-cat="beauty" data-search="41 바세린 립테라피 스틱 오리지널 2개 겨울 입술 각질 끝, 바세린 립테라피 2개 세트 립밤 립테라피 바세린 바세린립밤 립케어 겨울립밤 입술보습 뷰티·건강" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">41</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">💄</span>바세린 립테라피 스틱 오리지널 2개</span>
+        <span class="why">겨울 입술 각질 끝, 바세린 립테라피 2개 세트</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jGeTXVqT0K" data-no="40" data-cat="car" data-search="40 마르티그 차량용 방향제 테라코타 디퓨저 차 안 냄새 끝, 테라코타 호텔라운지 디퓨저 차량용방향제 자동차방향제 디퓨저 테라코타 마르티그 호텔라운지 차량향수 고체방향제 차량용" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">40</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🌿</span>마르티그 차량용 방향제 테라코타 디퓨저</span>
+        <span class="why">차 안 냄새 끝, 테라코타 호텔라운지 디퓨저</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jFXW5MoMX6" data-no="39" data-cat="camping" data-search="39 코멧 아웃도어 접이식 화로대 겨울 불멍, 접어서 쏙 넣는 접이식 화로대 화로대 캠핑화로대 불멍 캠핑용품 코멧 접이식화로대 겨울캠핑 캠핑·레저" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">39</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🔥</span>코멧 아웃도어 접이식 화로대</span>
+        <span class="why">겨울 불멍, 접어서 쏙 넣는 접이식 화로대</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jFX0an2Dh6" data-no="38" data-cat="storage" data-search="38 코멧 홈 베이직 스탠드 행거 블랙 의자 위 옷 더미 끝, 철제 1단 스탠드 행거 행거 스탠드행거 옷정리 코멧 수납정리 원룸정리 방정리 수납·정리" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">38</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧥</span>코멧 홈 베이직 스탠드 행거 블랙</span>
+        <span class="why">의자 위 옷 더미 끝, 철제 1단 스탠드 행거</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jFX3jPDkqW" data-no="37" data-cat="kitchen" data-search="37 홈플래닛 베이직 2구 토스터 민트 아침 식빵 바삭하게, 2구 팝업 토스터 토스터 토스트기 2구토스터 홈플래닛 CT-802K 식빵 아침식빵 주방·가전" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">37</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🍞</span>홈플래닛 베이직 2구 토스터 민트</span>
+        <span class="why">아침 식빵 바삭하게, 2구 팝업 토스터</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jE39SACn48" data-no="36" data-cat="food" data-search="36 미떼 핫초코 오리지날 40개입 물만 부으면 끝, 40개입 대용량 핫초코 핫초코 미떼 핫초코믹스 코코아 대용량 40개입 핫초콜릿 식품·음료" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">36</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">☕</span>미떼 핫초코 오리지날 40개입</span>
+        <span class="why">물만 부으면 끝, 40개입 대용량 핫초코</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jE38uCe0Jx" data-no="35" data-cat="season" data-search="35 클리나 원터치 텀블러 500ml 버튼 한 번 원터치 오픈, 보온·보냉 500ml 텀블러 보온병 클리나 원터치텀블러 500ml 보온보냉 커피텀블러 계절 실용템" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">35</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🔥</span>클리나 원터치 텀블러 500ml</span>
+        <span class="why">버튼 한 번 원터치 오픈, 보온·보냉 500ml</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jE35bocaBg" data-no="34" data-cat="it" data-search="34 스피디 15W 고속 무선충전 거치대 올려놓기만 하면 15W 고속 충전, 세로·가로 거치 무선충전기 무선충전거치대 고속무선충전 스피디 15W 거치대 충전거치대 폰거치대 IT·모바일" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">34</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">📱</span>스피디 15W 고속 무선충전 거치대</span>
+        <span class="why">올려놓기만 하면 15W 고속 충전, 세로·가로 거치</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jE36JD3Opg" data-no="33" data-cat="beauty" data-search="33 카밀 핸드 앤 네일 크림 클래식 3개 겨울 손 트임·건조한 손에 3개 한 세트 핸드크림 카밀 카밀핸드크림 건조한손 손트임 핸드크림3개 클래식 뷰티·건강" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">33</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧴</span>카밀 핸드 앤 네일 크림 클래식 3개</span>
+        <span class="why">겨울 손 트임·건조한 손에 3개 한 세트</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jEz2ftNtwi" data-no="32" data-cat="beauty" data-search="32 세타필 모이스춰라이징 크림 550g 550g 대용량, 건조·민감 피부 보습 크림 세타필 보습크림 세타필크림 건조피부 바디크림 모이스춰라이징크림 550g 뷰티·건강" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">32</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧴</span>세타필 모이스춰라이징 크림 550g</span>
+        <span class="why">550g 대용량, 건조·민감 피부 보습 크림</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jEz1rjfbTo" data-no="31" data-cat="storage" data-search="31 코멧 홈 심플한 리빙박스 L 화이트 4개 뚜껑·손잡이 있는 흰색 리빙박스 4개 세트 리빙박스 수납박스 수납함 팬트리정리 코멧 정리함 리빙박스4개 수납·정리" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">31</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">📦</span>코멧 홈 심플한 리빙박스 L 화이트 4개</span>
+        <span class="why">뚜껑·손잡이 있는 흰색 리빙박스 4개 세트</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jEz0lklAe4" data-no="30" data-cat="kitchen" data-search="30 키친아트 허브 무선 전기포트 1.8L 버튼 한 번에 보글보글, 1.8L 스테인리스 무선 전기포트 전기포트 무선전기포트 키친아트 전기주전자 주방가전 KAEP-1819NK 커피포트 주방·가전" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">30</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🫖</span>키친아트 허브 무선 전기포트 1.8L</span>
+        <span class="why">버튼 한 번에 보글보글, 1.8L 스테인리스 무선 전기포트</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jEi7GyW7Eq" data-no="29" data-cat="season" data-search="29 시프이컴 PTC 미니 온풍기 책상 위 작고 조용한 PTC 미니 온풍기 미니온풍기 온풍기 PTC온풍기 시프이컴 CIF-FH04W 히터 책상온풍기 계절 실용템" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">29</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🔥</span>시프이컴 PTC 미니 온풍기</span>
+        <span class="why">책상 위 작고 조용한 PTC 미니 온풍기</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jEiXFukVmn" data-no="28" data-cat="it" data-search="28 필립스 ENC 노이즈캔슬링 무선 이어폰 2만 원도 안 하는 ENC 노이즈캔슬링 무선이어폰 블루투스이어폰 노이즈캔슬링 필립스 TAT1139 이어폰 IT·모바일" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">28</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🎧</span>필립스 ENC 노이즈캔슬링 무선 이어폰</span>
+        <span class="why">2만 원도 안 하는 ENC 노이즈캔슬링</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jEi91dODLg" data-no="27" data-cat="camping" data-search="27 로티캠프 경량 접이식 캠핑의자 2개 2개 한 세트, 가볍게 접어 트렁크에 쏙 캠핑의자 캠핑 의자 로티캠프 접이식의자 캠핑용품 폴딩체어 캠핑·레저" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">27</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🏕️</span>로티캠프 경량 접이식 캠핑의자 2개</span>
+        <span class="why">2개 한 세트, 가볍게 접어 트렁크에 쏙</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jDpf6GpLbM" data-no="26" data-cat="living" data-search="26 코멧 국내생산 홈 접이식 빨래건조대 국내생산 접이식, 좁은 집에도 딱 빨래건조대 코멧 접이식 건조대 빨래 생활용품" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">26</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧺</span>코멧 국내생산 홈 접이식 빨래건조대</span>
+        <span class="why">국내생산 접이식, 좁은 집에도 딱</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jDpk62vHHg" data-no="25" data-cat="food" data-search="25 맥스웰하우스 오리지날 커피믹스 180개입 180개입 대용량, 매일 따뜻하게 한 잔 커피믹스 맥스웰하우스 커피 180개입 오리지날 식품·음료" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">25</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">☕</span>맥스웰하우스 오리지날 커피믹스 180개입</span>
+        <span class="why">180개입 대용량, 매일 따뜻하게 한 잔</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jDpjucmWIe" data-no="24" data-cat="it" data-search="24 스피디 슬림 듀얼 10000 보조배터리 얇고 가벼운 10000mAh, 케이블 포함 보조배터리 스피디 스피디 슬림 듀얼 10000 C타입 케이블 충전 IT·모바일" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">24</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🔋</span>스피디 슬림 듀얼 10000 보조배터리</span>
+        <span class="why">얇고 가벼운 10000mAh, 케이블 포함</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jDphUaqJVs" data-no="23" data-cat="kitchen" data-search="23 홈플래닛 에어프라이어 5L 5L 대용량, 기름 없이 바삭하게 에어프라이어 홈플래닛 에어프라이어 5L KZ-5001 에어프라이어5L 주방·가전" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">23</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🍳</span>홈플래닛 에어프라이어 5L</span>
+        <span class="why">5L 대용량, 기름 없이 바삭하게</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jCMVHEuHcG" data-no="22" data-cat="car" data-search="22 세스코마이랩 차량용 제습제 2개 겨울 차 안 제습+탈취 2개 세스코 제습제 습기제거제 차량용제습제 마이랩 차량용" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">22</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🚗</span>세스코마이랩 차량용 제습제 2개</span>
+        <span class="why">겨울 차 안 제습+탈취 2개</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jCMTtgnKcC" data-no="21" data-cat="car" data-search="21 오토반 퀵 차량용 스마트폰 거치대 올려두면 딱 고정되는 거치대 거치대 오토반 스마트폰거치대 차량용거치대 휴대폰거치대 차량용" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">21</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">📱</span>오토반 퀵 차량용 스마트폰 거치대</span>
+        <span class="why">올려두면 딱 고정되는 거치대</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jCMRs1dA5s" data-no="20" data-cat="winter" data-search="20 이지하임 기모 방한 양말 6켤레 두꺼운 기모 양말 6켤레 양말 기모양말 방한양말 겨울양말 겨울 방한" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">20</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧦</span>이지하임 기모 방한 양말 6켤레</span>
+        <span class="why">두꺼운 기모 양말 6켤레</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jCMPAxq5L2" data-no="19" data-cat="winter" data-search="19 홈플래닛 초음파 가습기 4L 4L 대용량, 밤새 촉촉하게 가습기 홈플래닛 초음파가습기 가습 겨울 방한" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">19</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">💨</span>홈플래닛 초음파 가습기 4L</span>
+        <span class="why">4L 대용량, 밤새 촉촉하게</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jCMNyOCgkC" data-no="18" data-cat="food" data-search="18 신라면 120g 20개 얼큰한 국물, 20개 쟁여두기 신라면 라면 농심 식품·음료" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">18</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🍜</span>신라면 120g 20개</span>
+        <span class="why">얼큰한 국물, 20개 쟁여두기</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jCMLmjPuk8" data-no="17" data-cat="living" data-search="17 페리오 뉴 후레쉬 알파 치약 10개 온 가족 국민 치약 10개 페리오 치약 후레쉬알파 생활용품" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">17</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🪥</span>페리오 뉴 후레쉬 알파 치약 10개</span>
+        <span class="why">온 가족 국민 치약 10개</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jCMJpuzOiy" data-no="16" data-cat="living" data-search="16 팬틴 극손상케어 샴푸 750ml 손상모 집중 케어 750ml 팬틴 샴푸 극손상케어 프루티플로럴 생활용품" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">16</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧴</span>팬틴 극손상케어 샴푸 750ml</span>
+        <span class="why">손상모 집중 케어 750ml</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jCMG6ohHTU" data-no="15" data-cat="food" data-search="15 제주삼다수 그린 무라벨 2L 12개 무라벨 2L × 12개 한 박스 삼다수 생수 제주삼다수 무라벨 2L 식품·음료" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">15</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">💧</span>제주삼다수 그린 무라벨 2L 12개</span>
+        <span class="why">무라벨 2L × 12개 한 박스</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jCME2gbedE" data-no="14" data-cat="living" data-search="14 탐사 클래식 물티슈 캡형 100매 미리 쟁여두는 데일리 물티슈 물티슈 탐사 캡형 생필품 생활용품" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">14</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧻</span>탐사 클래식 물티슈 캡형 100매</span>
+        <span class="why">미리 쟁여두는 데일리 물티슈</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jCMCMHBpnM" data-no="13" data-cat="living" data-search="13 다우니 호텔 컬렉션 미스티크 리필 4.1L 빨래에서 호텔 향이 솔솔 다우니 섬유유연제 미스티크 호텔컬렉션 리필 생활용품" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">13</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧺</span>다우니 호텔 컬렉션 미스티크 리필 4.1L</span>
+        <span class="why">빨래에서 호텔 향이 솔솔</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBwBRF1TNY" data-no="12" data-cat="winter" data-search="12 한일의료기 탄소매트 전기요 잠들기 전까지 포근한 겨울 밤 전기요 전기매트 탄소매트 매트 겨울 방한 한일의료기" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">12</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🛏️</span>한일의료기 탄소매트 전기요</span>
+        <span class="why">잠들기 전까지 포근한 겨울 밤</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBwAx5WZRA" data-no="11" data-cat="car" data-search="11 듀로텍 무선 차량용 청소기 틈새까지 쏙쏙, 셀프 차량 관리 청소기 차량청소기 무선청소기 듀로텍 차량용" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">11</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧹</span>듀로텍 무선 차량용 청소기</span>
+        <span class="why">틈새까지 쏙쏙, 셀프 차량 관리</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBwy6eGMfY" data-no="10" data-cat="food" data-search="10 매일두유 99.9 서리태 24개 매일 아침 고소한 검은콩 두유 두유 서리태 검은콩 매일두유 식품·음료" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">10</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🥛</span>매일두유 99.9 서리태 24개</span>
+        <span class="why">매일 아침 고소한 검은콩 두유</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBwynhUcRU" data-no="09" data-cat="food" data-search="09 햇반 잡곡밥 16개 데우기만 하면 되는 따뜻한 한 끼 햇반 즉석밥 잡곡밥 밥 식품·음료" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">09</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🍚</span>햇반 잡곡밥 16개</span>
+        <span class="why">데우기만 하면 되는 따뜻한 한 끼</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBwxxFhVlc" data-no="08" data-cat="living" data-search="08 쿠팡 베이직 3겹 롤화장지 30롤 3겹 도톰한 생필품 한 번에 화장지 휴지 롤휴지 쿠팡베이직 생활용품" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">08</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧻</span>쿠팡 베이직 3겹 롤화장지 30롤</span>
+        <span class="why">3겹 도톰한 생필품 한 번에</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBwwJGQtKS" data-no="07" data-cat="winter" data-search="07 LANGDOO 26구역 발열조끼 3단계 온도조절, 한겨울 야외작업용 발열조끼 조끼 발열 랭두 LANGDOO 겨울 방한" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">07</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🦺</span>LANGDOO 26구역 발열조끼</span>
+        <span class="why">3단계 온도조절, 한겨울 야외작업용</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBwvQS18uG" data-no="06" data-cat="winter" data-search="06 터치 기모 방한장갑 장갑 끼고 스마트폰 터치 OK 장갑 방한장갑 기모 터치장갑 겨울 방한" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">06</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧶</span>터치 기모 방한장갑</span>
+        <span class="why">장갑 끼고 스마트폰 터치 OK</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBwuoJMAwe" data-no="05" data-cat="car" data-search="05 불스원 QUICK 차량용 점프스타터 겨울 아침 배터리 방전 대비 점프스타터 배터리 방전 불스원 차량용" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">05</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🔋</span>불스원 QUICK 차량용 점프스타터</span>
+        <span class="why">겨울 아침 배터리 방전 대비</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBwsIVDXK8" data-no="04" data-cat="car" data-search="04 데고트 자동차 성에방지커버 아침 앞유리 성에·눈 미리 막기 성에 성에방지커버 앞유리 커버 데고트 차량용" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">04</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🚗</span>데고트 자동차 성에방지커버</span>
+        <span class="why">아침 앞유리 성에·눈 미리 막기</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBwqprg4aG" data-no="03" data-cat="car" data-search="03 불스원 Rain OK 발수코팅 워셔액 겨울철 시야 확보, 발수 코팅까지 워셔액 발수코팅 유리 불스원 레인오케이 차량용" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">03</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">💧</span>불스원 Rain OK 발수코팅 워셔액</span>
+        <span class="why">겨울철 시야 확보, 발수 코팅까지</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBuH6M9jMW" data-no="02" data-cat="winter" data-search="02 하루온 핫팩 주머니에 하나 넣어두는 겨울 필수템 핫팩 손난로 포켓용 하루온 겨울 방한" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">02</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🧤</span>하루온 핫팩</span>
+        <span class="why">주머니에 하나 넣어두는 겨울 필수템</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+
+    <a class="item" href="https://link.coupang.com/a/jBnNDhp5A4" data-no="01" data-cat="winter" data-search="01 모아화이트 신발 방수 스프레이 눈·제설제에 젖는 겨울 신발 관리 방수스프레이 신발 스프레이 방수 모아화이트 겨울 방한" target="_blank" rel="noopener noreferrer">
+      <span class="num"><span class="num-n">01</span><span class="num-u">번</span></span>
+      <span class="text">
+        <span class="name"><span class="emoji" aria-hidden="true">🥾</span>모아화이트 신발 방수 스프레이</span>
+        <span class="why">눈·제설제에 젖는 겨울 신발 관리</span>
+      </span>
+      <span class="go">쿠팡 구매 바로가기 →</span>
+    </a>
+  </div>
+
+  <div class="empty" id="empty" hidden>
+    <p id="empty-msg">찾는 상품이 없어요. 번호나 상품명을 다시 확인해 주세요.</p>
+    <button type="button" class="reset js-reset">검색 초기화</button>
+  </div>
+
+  <footer>
+    이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+  </footer>
+</main>
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('a.item'));
+  var catBtns = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var numBtns = Array.prototype.slice.call(document.querySelectorAll('.num-chip'));
+  var resets = Array.prototype.slice.call(document.querySelectorAll('.js-reset'));
+  var count = document.getElementById('count');
+  var empty = document.getElementById('empty');
+  var state = { q: '', cat: 'all', no: null };
+
+  function norm(s) { return (s || '').toLowerCase().replace(/\s+/g, ''); }
+
+  function matches(card) {
+    if (state.cat !== 'all' && card.getAttribute('data-cat') !== state.cat) return false;
+    if (state.no && card.getAttribute('data-no') !== state.no) return false;
+    var query = state.q.trim();
+    if (query) {
+      var tokens = query.split(/\s+/).filter(Boolean);
+      var hay = norm(card.getAttribute('data-search'));
+      for (var i = 0; i < tokens.length; i++) {
+        var t = tokens[i];
+        if (/^\d{1,2}$/.test(t)) {
+          if (t.length === 1) t = '0' + t;
+          if (t !== card.getAttribute('data-no')) return false;
+        } else if (hay.indexOf(norm(t)) === -1) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  function render() {
+    var shown = 0;
+    cards.forEach(function (c) {
+      if (matches(c)) { c.removeAttribute('hidden'); shown++; }
+      else { c.setAttribute('hidden', ''); }
+    });
+    catBtns.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-cat') === state.cat ? 'true' : 'false');
+    });
+    numBtns.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-no') === state.no ? 'true' : 'false');
+    });
+    var active = !!(state.q.trim() || state.cat !== 'all' || state.no);
+    count.textContent = active ? ('찾은 상품 ' + shown + '개') : ('전체 ' + cards.length + '개');
+    empty.hidden = shown !== 0;
+    resets.forEach(function (r) { r.hidden = !active; });
+  }
+
+  q.addEventListener('input', function () {
+    state.q = q.value;
+    state.no = null;
+    state.cat = 'all';
+    render();
+  });
+
+  catBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var cat = b.getAttribute('data-cat');
+      state.cat = (cat !== 'all' && state.cat === cat) ? 'all' : cat;
+      state.no = null;
+      state.q = '';
+      q.value = '';
+      render();
+    });
+  });
+
+  numBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var no = b.getAttribute('data-no');
+      if (state.no === no) {
+        state.no = null;
+      } else {
+        state.no = no;
+        state.cat = 'all';
+        state.q = '';
+        q.value = '';
+      }
+      render();
+    });
+  });
+
+  resets.forEach(function (r) {
+    r.addEventListener('click', function () {
+      state = { q: '', cat: 'all', no: null };
+      q.value = '';
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
